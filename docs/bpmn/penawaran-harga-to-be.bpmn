@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Crm" targetNamespace="https://github.com/muhamadivan1/crm-penjualan" exporter="crm-docs-generator" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_Purchase">
+    <bpmn:participant id="Pool_Purchase" name="Penawaran Harga sampai Deal Menang (To-Be)" processRef="Process_Purchase" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Purchase" name="Penawaran dan Persetujuan Diskon" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="lane_sales" name="Sales">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_revise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_send</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_mgr" name="Manajer Penjualan">
+        <bpmn:flowNodeRef>t_review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_sys" name="Sistem CRM">
+        <bpmn:flowNodeRef>s_check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>s_advance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>s_won</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_cust" name="Pelanggan">
+        <bpmn:flowNodeRef>t_decide</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>g_dec</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Kebutuhan pelanggan sudah jelas">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_create" name="Susun penawaran: produk, harga, diskon">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:incoming>f15</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_check" name="Hitung total & PPN, cek diskon tertinggi">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_need" name="Diskon di atas batas?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_review" name="Tinjau diskon (bukan pembuat penawaran)">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_ok" name="Disetujui?">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_revise" name="Revisi sesuai catatan manajer">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_send" name="Kirim penawaran ke pelanggan">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="s_advance" name="Deal maju ke Proposal, nilai deal = total">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_decide" name="Pelajari penawaran">
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_dec" name="Diterima?">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="s_won" name="Deal Menang, penawaran lain dibatalkan">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="end" name="Deal menang">
+      <bpmn:incoming>f14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="t_create" />
+    <bpmn:sequenceFlow id="f2" sourceRef="t_create" targetRef="s_check" />
+    <bpmn:sequenceFlow id="f3" sourceRef="s_check" targetRef="g_need" />
+    <bpmn:sequenceFlow id="f4" name="Ya" sourceRef="g_need" targetRef="t_review" />
+    <bpmn:sequenceFlow id="f5" name="Tidak" sourceRef="g_need" targetRef="t_send" />
+    <bpmn:sequenceFlow id="f6" sourceRef="t_review" targetRef="g_ok" />
+    <bpmn:sequenceFlow id="f7" name="Ya" sourceRef="g_ok" targetRef="t_send" />
+    <bpmn:sequenceFlow id="f8" name="Tidak" sourceRef="g_ok" targetRef="t_revise" />
+    <bpmn:sequenceFlow id="f9" sourceRef="t_revise" targetRef="s_check" />
+    <bpmn:sequenceFlow id="f10" sourceRef="t_send" targetRef="s_advance" />
+    <bpmn:sequenceFlow id="f11" sourceRef="s_advance" targetRef="t_decide" />
+    <bpmn:sequenceFlow id="f12" sourceRef="t_decide" targetRef="g_dec" />
+    <bpmn:sequenceFlow id="f13" name="Ya" sourceRef="g_dec" targetRef="s_won" />
+    <bpmn:sequenceFlow id="f14" sourceRef="s_won" targetRef="end" />
+    <bpmn:sequenceFlow id="f15" name="Tidak: buat revisi" sourceRef="g_dec" targetRef="t_create" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_Purchase">
+      <bpmndi:BPMNShape id="Pool_Purchase_di" bpmnElement="Pool_Purchase" isHorizontal="true"><dc:Bounds x="30" y="60" width="1500" height="640" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sales_di" bpmnElement="lane_sales" isHorizontal="true"><dc:Bounds x="60" y="60" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_mgr_di" bpmnElement="lane_mgr" isHorizontal="true"><dc:Bounds x="60" y="220" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sys_di" bpmnElement="lane_sys" isHorizontal="true"><dc:Bounds x="60" y="380" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_cust_di" bpmnElement="lane_cust" isHorizontal="true"><dc:Bounds x="60" y="540" width="1470" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="92" y="122" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_create_di" bpmnElement="t_create"><dc:Bounds x="185" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_check_di" bpmnElement="s_check"><dc:Bounds x="185" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_need_di" bpmnElement="g_need" isMarkerVisible="true"><dc:Bounds x="375" y="435" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_review_di" bpmnElement="t_review"><dc:Bounds x="505" y="260" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_ok_di" bpmnElement="g_ok" isMarkerVisible="true"><dc:Bounds x="685" y="275" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_revise_di" bpmnElement="t_revise"><dc:Bounds x="505" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_send_di" bpmnElement="t_send"><dc:Bounds x="815" y="100" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_advance_di" bpmnElement="s_advance"><dc:Bounds x="815" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_decide_di" bpmnElement="t_decide"><dc:Bounds x="975" y="580" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_dec_di" bpmnElement="g_dec" isMarkerVisible="true"><dc:Bounds x="1155" y="595" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_won_di" bpmnElement="s_won"><dc:Bounds x="1265" y="420" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1432" y="442" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="128" y="140" /><di:waypoint x="185" y="140" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="240" y="180" /><di:waypoint x="240" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="295" y="460" /><di:waypoint x="375" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="400" y="435" /><di:waypoint x="400" y="300" /><di:waypoint x="505" y="300" /><bpmndi:BPMNLabel><dc:Bounds x="408" y="280.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="400" y="485" /><di:waypoint x="400" y="522" /><di:waypoint x="790" y="522" /><di:waypoint x="790" y="160" /><di:waypoint x="815" y="160" /><bpmndi:BPMNLabel><dc:Bounds x="800" y="340.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="615" y="300" /><di:waypoint x="685" y="300" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="710" y="275" /><di:waypoint x="710" y="130" /><di:waypoint x="815" y="130" /><bpmndi:BPMNLabel><dc:Bounds x="725" y="110.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="735" y="300" /><di:waypoint x="760" y="300" /><di:waypoint x="760" y="232" /><di:waypoint x="560" y="232" /><di:waypoint x="560" y="180" /><bpmndi:BPMNLabel><dc:Bounds x="730" y="306.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="505" y="140" /><di:waypoint x="330" y="140" /><di:waypoint x="330" y="460" /><di:waypoint x="295" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="870" y="180" /><di:waypoint x="870" y="420" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="925" y="460" /><di:waypoint x="1030" y="460" /><di:waypoint x="1030" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1085" y="620" /><di:waypoint x="1155" y="620" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1180" y="595" /><di:waypoint x="1180" y="460" /><di:waypoint x="1265" y="460" /><bpmndi:BPMNLabel><dc:Bounds x="1190" y="440.0" width="30" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="1375" y="460" /><di:waypoint x="1432" y="460" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15"><di:waypoint x="1180" y="645" /><di:waypoint x="1180" y="688" /><di:waypoint x="170" y="688" /><di:waypoint x="170" y="165" /><di:waypoint x="185" y="165" /><bpmndi:BPMNLabel><dc:Bounds x="560" y="670" width="108" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
