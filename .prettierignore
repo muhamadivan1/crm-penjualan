@@ -1,0 +1,7 @@
+resources/js/ziggy.js
+resources/js/demo/ziggy.js
+resources/js/demo/snapshot.json
+demo/dist/
+public/
+vendor/
+storage/
