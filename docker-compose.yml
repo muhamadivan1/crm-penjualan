@@ -1,0 +1,54 @@
+# Jalankan:  docker compose up -d --build
+# Data demo: docker compose exec app php artisan db:seed --force
+# Buka:      http://localhost:8080
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Kosong = ikut memasang dev dependency (Faker) agar `db:seed` bisa jalan.
+        # Untuk produksi, hapus baris ini sehingga default "--no-dev" dipakai.
+        COMPOSER_FLAGS: ''
+    ports:
+      - '8080:80'
+    environment:
+      APP_NAME: 'CRM Penjualan'
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      # Ganti dengan hasil `php artisan key:generate --show`
+      APP_KEY: ${APP_KEY:?Set APP_KEY terlebih dahulu}
+      APP_URL: http://localhost:8080
+      APP_LOCALE: id
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_DATABASE: crm
+      DB_USERNAME: crm
+      DB_PASSWORD: secret
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+    volumes:
+      - storage:/var/www/html/storage/app
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: crm
+      MYSQL_USER: crm
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-psecret', '-ucrm']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  storage:
+  mysql:
